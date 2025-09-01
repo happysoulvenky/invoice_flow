@@ -171,17 +171,21 @@ export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
           </CardContent>
         </Card>
       </div>
-      <CardFooter className="no-print p-6 border-t bg-primary/5 flex justify-end gap-2 rounded-b-lg">
-        <Button variant="outline" onClick={handleDownloadPdf} disabled={isDownloading}>
-          {isDownloading ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <Download className="mr-2 h-4 w-4" />
-          )}
-          Download PDF
-        </Button>
-        <Button onClick={handleSend} className="bg-accent text-accent-foreground hover:bg-accent/90"><Send className="mr-2 h-4 w-4" /> Send Invoice</Button>
-      </CardFooter>
+      {onClose !== null && (
+        <CardFooter className="no-print p-6 border-t bg-primary/5 flex justify-end gap-2 rounded-b-lg">
+            <Button variant="outline" onClick={handleDownloadPdf} disabled={isDownloading}>
+                {isDownloading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                    <Download className="mr-2 h-4 w-4" />
+                )}
+                Download PDF
+            </Button>
+            <Button onClick={handleSend} className="bg-accent text-accent-foreground hover:bg-accent/90"><Send className="mr-2 h-4 w-4" /> Send Invoice</Button>
+        </CardFooter>
+      )}
     </div>
   );
 }
+
+    

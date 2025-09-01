@@ -1,10 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { CalendarIcon, PlusCircle, Trash2 } from "lucide-react";
+import { CalendarIcon, PlusCircle, Trash2, Download, Loader2 } from "lucide-react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { format } from "date-fns";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -18,9 +20,13 @@ import { cn } from "@/lib/utils";
 import { Invoice, invoiceSchema } from "@/lib/validators";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { InvoicePreview } from "@/components/invoice-preview";
+import { useToast } from "@/hooks/use-toast";
 
 export function InvoiceForm() {
   const [previewData, setPreviewData] = useState<Invoice | null>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
+  const invoicePreviewRef = useRef<HTMLDivElement>(null);
+  const { toast } = useToast();
 
   const form = useForm<Invoice>({
     resolver: zodResolver(invoiceSchema),
@@ -59,6 +65,72 @@ export function InvoiceForm() {
   function onSubmit(data: Invoice) {
     setPreviewData(data);
   }
+
+  const handleDownloadPdf = async () => {
+    const data = form.getValues();
+    const isValid = await form.trigger();
+    if (!isValid) {
+        toast({
+            variant: "destructive",
+            title: "Invalid data",
+            description: "Please fill in all required fields before downloading the PDF.",
+        });
+        return;
+    }
+
+    // Set data to render the preview offscreen for PDF generation
+    setPreviewData(data);
+    setIsDownloading(true);
+
+    // Use a timeout to allow the preview component to render before generating the PDF
+    setTimeout(async () => {
+        const element = invoicePreviewRef.current;
+        if (!element) {
+            setIsDownloading(false);
+            setPreviewData(null);
+            return;
+        }
+
+        try {
+            const canvas = await html2canvas(element, {
+                scale: 2,
+                useCORS: true,
+                backgroundColor: null,
+            });
+            const imgData = canvas.toDataURL('image/png');
+            const pdf = new jsPDF({
+                orientation: 'portrait',
+                unit: 'pt',
+                format: 'a4'
+            });
+
+            const pdfWidth = pdf.internal.pageSize.getWidth();
+            const pdfHeight = pdf.internal.pageSize.getHeight();
+            const canvasWidth = canvas.width;
+            const canvasHeight = canvas.height;
+            const ratio = canvasWidth / pdfWidth;
+            const finalHeight = canvasHeight / ratio;
+
+            if (finalHeight > pdfHeight) {
+                console.warn("PDF content is taller than one page. Some content might be cut off.");
+            }
+
+            pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, finalHeight);
+            pdf.save(`invoice-${data.invoiceNumber}.pdf`);
+
+        } catch (error) {
+            console.error("Error generating PDF:", error);
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Failed to generate PDF. Please try again.",
+            })
+        } finally {
+            setIsDownloading(false);
+            setPreviewData(null); // Clean up preview data
+        }
+    }, 100);
+  };
 
   const watchedItems = form.watch("items");
   const subtotal = watchedItems.reduce((acc, item) => acc + (item.quantity || 0) * (item.price || 0), 0);
@@ -328,7 +400,15 @@ export function InvoiceForm() {
             </CardContent>
           </Card>
 
-          <div className="flex justify-end">
+          <div className="flex justify-end gap-2">
+             <Button type="button" variant="outline" size="lg" onClick={handleDownloadPdf} disabled={isDownloading}>
+                {isDownloading ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                    <Download className="mr-2 h-4 w-4" />
+                )}
+                Generate PDF
+            </Button>
             <Button type="submit" size="lg" className="bg-accent text-accent-foreground hover:bg-accent/90">
               Preview & Send Invoice
             </Button>
@@ -336,12 +416,23 @@ export function InvoiceForm() {
         </form>
       </Form>
       
-      <Dialog open={!!previewData} onOpenChange={(isOpen) => !isOpen && setPreviewData(null)}>
+      <Dialog open={!!previewData && !isDownloading} onOpenChange={(isOpen) => !isOpen && setPreviewData(null)}>
         <DialogContent className="max-w-5xl w-full p-0 border-0 bg-transparent shadow-none">
           <DialogTitle className="sr-only">Invoice Preview</DialogTitle>
           {previewData && <InvoicePreview invoice={previewData} onClose={() => setPreviewData(null)} />}
         </DialogContent>
       </Dialog>
+      
+      {/* Offscreen element for PDF generation */}
+      {previewData && isDownloading && (
+        <div className="absolute -left-[9999px] -top-[9999px]">
+            <div ref={invoicePreviewRef}>
+                <InvoicePreview invoice={previewData} onClose={() => {}} />
+            </div>
+        </div>
+      )}
     </>
   );
 }
+
+    
