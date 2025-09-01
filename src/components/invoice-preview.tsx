@@ -1,3 +1,4 @@
+
 "use client";
 
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
   const [isDownloading, setIsDownloading] = useState(false);
 
   const subtotal = invoice.items.reduce((acc, item) => acc + item.quantity * item.price, 0);
-  const taxRate = 0.1;
+  const taxRate = (invoice.tax || 0) / 100;
   const tax = subtotal * taxRate;
   const total = subtotal + tax;
 
@@ -156,7 +157,7 @@ export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
                   <span className="font-medium text-foreground">₹{subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Tax (10%)</span>
+                  <span className="text-muted-foreground">Tax ({(invoice.tax || 0).toFixed(2)}%)</span>
                   <span className="font-medium text-foreground">₹{tax.toFixed(2)}</span>
                 </div>
                 <Separator className="my-2"/>

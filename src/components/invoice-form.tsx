@@ -1,3 +1,4 @@
+
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,7 +12,7 @@ import html2canvas from "html2canvas";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -43,6 +44,7 @@ export function InvoiceForm() {
       invoiceDate: undefined,
       dueDate: undefined,
       items: [{ description: "", quantity: 1, price: 0 }],
+      tax: 10,
       notes: "Thank you for your business!",
     },
   });
@@ -137,9 +139,10 @@ export function InvoiceForm() {
   };
 
   const watchedItems = form.watch("items");
+  const watchedTax = form.watch("tax");
   const subtotal = watchedItems.reduce((acc, item) => acc + (item.quantity || 0) * (item.price || 0), 0);
-  const tax = subtotal * 0.1; // 10% tax
-  const total = subtotal + tax;
+  const taxAmount = subtotal * ((watchedTax || 0) / 100);
+  const total = subtotal + taxAmount;
 
   return (
     <>
@@ -418,15 +421,33 @@ export function InvoiceForm() {
                 Add Item
               </Button>
             </CardContent>
-            <CardFooter className="flex justify-end">
-              <div className="w-full max-w-sm space-y-4">
+            <CardFooter className="flex-col items-end gap-4">
+               <div className="w-full max-w-sm space-y-4">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
                   <span className="font-medium">₹{subtotal.toFixed(2)}</span>
                 </div>
+                 <FormField
+                    control={form.control}
+                    name="tax"
+                    render={({ field }) => (
+                      <FormItem className="flex justify-between items-center">
+                        <FormLabel className="text-muted-foreground">Tax (%)</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            className="w-24"
+                            step="0.1" 
+                            {...field}
+                            onChange={e => field.onChange(parseFloat(e.target.value) || 0)}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Tax (10%)</span>
-                  <span className="font-medium">₹{tax.toFixed(2)}</span>
+                    <span className="text-muted-foreground">Tax</span>
+                    <span className="font-medium">₹{taxAmount.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between font-bold text-lg text-foreground">
                   <span>Total</span>
