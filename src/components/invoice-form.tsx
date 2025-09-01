@@ -186,7 +186,7 @@ export function InvoiceForm() {
                       <FormItem>
                         <FormLabel>Your Contact Number</FormLabel>
                         <FormControl>
-                          <Input placeholder="+1 (555) 123-4567" {...field} />
+                          <Input placeholder="+91 12345 67890" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -199,7 +199,7 @@ export function InvoiceForm() {
                       <FormItem>
                         <FormLabel>Your Address</FormLabel>
                         <FormControl>
-                          <Textarea placeholder="123 Main St&#10;Anytown, USA 12345" {...field} />
+                          <Textarea placeholder="123 Main St&#10;Anytown, India 12345" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -240,7 +240,7 @@ export function InvoiceForm() {
                       <FormItem>
                         <FormLabel>Client's Contact Number</FormLabel>
                         <FormControl>
-                          <Input placeholder="+1 (555) 987-6543" {...field} />
+                          <Input placeholder="+91 98765 43210" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -253,7 +253,7 @@ export function InvoiceForm() {
                       <FormItem>
                         <FormLabel>Client's Address</FormLabel>
                         <FormControl>
-                          <Textarea placeholder="456 Client Ave&#10;Otherville, USA 54321" {...field} />
+                          <Textarea placeholder="456 Client Ave&#10;Otherville, India 54321" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -393,7 +393,7 @@ export function InvoiceForm() {
                           />
                         </TableCell>
                         <TableCell className="text-right font-medium">
-                          ${((watchedItems[index]?.quantity || 0) * (watchedItems[index]?.price || 0)).toFixed(2)}
+                          ₹{((watchedItems[index]?.quantity || 0) * (watchedItems[index]?.price || 0)).toFixed(2)}
                         </TableCell>
                         <TableCell>
                           {fields.length > 1 &&
@@ -422,15 +422,15 @@ export function InvoiceForm() {
               <div className="w-full max-w-sm space-y-4">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span className="font-medium">${subtotal.toFixed(2)}</span>
+                  <span className="font-medium">₹{subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Tax (10%)</span>
-                  <span className="font-medium">${tax.toFixed(2)}</span>
+                  <span className="font-medium">₹{tax.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between font-bold text-lg text-foreground">
                   <span>Total</span>
-                  <span>${total.toFixed(2)}</span>
+                  <span>₹{total.toFixed(2)}</span>
                 </div>
               </div>
             </CardFooter>

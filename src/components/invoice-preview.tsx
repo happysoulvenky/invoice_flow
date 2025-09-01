@@ -141,8 +141,8 @@ export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
                     <TableRow key={index}>
                       <TableCell className="font-medium text-foreground">{item.description}</TableCell>
                       <TableCell className="text-right text-muted-foreground">{item.quantity}</TableCell>
-                      <TableCell className="text-right text-muted-foreground">${item.price.toFixed(2)}</TableCell>
-                      <TableCell className="text-right font-semibold text-foreground">${(item.quantity * item.price).toFixed(2)}</TableCell>
+                      <TableCell className="text-right text-muted-foreground">₹{item.price.toFixed(2)}</TableCell>
+                      <TableCell className="text-right font-semibold text-foreground">₹{(item.quantity * item.price).toFixed(2)}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -153,16 +153,16 @@ export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
               <div className="w-full max-w-xs space-y-2">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Subtotal</span>
-                  <span className="font-medium text-foreground">${subtotal.toFixed(2)}</span>
+                  <span className="font-medium text-foreground">₹{subtotal.toFixed(2)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Tax (10%)</span>
-                  <span className="font-medium text-foreground">${tax.toFixed(2)}</span>
+                  <span className="font-medium text-foreground">₹{tax.toFixed(2)}</span>
                 </div>
                 <Separator className="my-2"/>
                 <div className="flex justify-between font-bold text-lg text-foreground">
                   <span>Total</span>
-                  <span>${total.toFixed(2)}</span>
+                  <span>₹{total.toFixed(2)}</span>
                 </div>
               </div>
             </div>
