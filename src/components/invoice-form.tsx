@@ -16,7 +16,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 import { Invoice, invoiceSchema } from "@/lib/validators";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { InvoicePreview } from "@/components/invoice-preview";
 
 export function InvoiceForm() {
@@ -38,11 +38,16 @@ export function InvoiceForm() {
   });
 
   useEffect(() => {
+    const newInvoiceNumber = `INV-${Math.floor(1000 + Math.random() * 9000)}`;
+    const newInvoiceDate = new Date();
+    const newDueDate = new Date();
+    newDueDate.setDate(newInvoiceDate.getDate() + 30);
+    
     form.reset({
       ...form.getValues(),
-      invoiceNumber: `INV-${Math.floor(1000 + Math.random() * 9000)}`,
-      invoiceDate: new Date(),
-      dueDate: new Date(new Date().setDate(new Date().getDate() + 30)),
+      invoiceNumber: newInvoiceNumber,
+      invoiceDate: newInvoiceDate,
+      dueDate: newDueDate,
     });
   }, [form]);
 
@@ -333,6 +338,7 @@ export function InvoiceForm() {
       
       <Dialog open={!!previewData} onOpenChange={(isOpen) => !isOpen && setPreviewData(null)}>
         <DialogContent className="max-w-5xl w-full p-0 border-0 bg-transparent shadow-none">
+          <DialogTitle className="sr-only">Invoice Preview</DialogTitle>
           {previewData && <InvoicePreview invoice={previewData} onClose={() => setPreviewData(null)} />}
         </DialogContent>
       </Dialog>
