@@ -49,7 +49,7 @@ export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
         useCORS: true,
         backgroundColor: null,
       });
-      const imgData = canvas.toDataURL('image/png');
+      const imgData = canvas.toDataURL('image/jpeg', 0.7); // Use JPEG with quality 0.7
       const pdf = new jsPDF({
         orientation: 'portrait',
         unit: 'pt',
@@ -68,7 +68,7 @@ export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
         console.warn("PDF content is taller than one page. Some content might be cut off.");
       }
 
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, finalHeight);
+      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, finalHeight);
       pdf.save(`invoice-${invoice.invoiceNumber}.pdf`);
 
     } catch (error) {
