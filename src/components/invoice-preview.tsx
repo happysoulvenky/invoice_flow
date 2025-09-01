@@ -6,7 +6,11 @@ import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import type { Invoice } from "@/lib/validators";
-import { Printer, Send } from "lucide-react";
+import { Download, Send, Loader2 } from "lucide-react";
+import { useRef, useState } from "react";
+import jsPDF from "jspdf";
+import html2canvas from "html2canvas";
+
 
 interface InvoicePreviewProps {
   invoice: Invoice;
@@ -15,9 +19,11 @@ interface InvoicePreviewProps {
 
 export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
   const { toast } = useToast();
+  const invoicePreviewRef = useRef<HTMLDivElement>(null);
+  const [isDownloading, setIsDownloading] = useState(false);
 
   const subtotal = invoice.items.reduce((acc, item) => acc + item.quantity * item.price, 0);
-  const taxRate = 0.1; 
+  const taxRate = 0.1;
   const tax = subtotal * taxRate;
   const total = subtotal + tax;
 
@@ -29,17 +35,55 @@ export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
     onClose();
   };
   
-  const handlePrint = () => {
-    // This timeout allows the UI to update before the print dialog opens
-    // ensuring a smoother experience.
-    setTimeout(() => {
-      window.print();
-    }, 100);
+  const handleDownloadPdf = async () => {
+    const element = invoicePreviewRef.current;
+    if (!element) return;
+
+    setIsDownloading(true);
+
+    try {
+      const canvas = await html2canvas(element, {
+        scale: 2, 
+        useCORS: true,
+        backgroundColor: null,
+      });
+      const imgData = canvas.toDataURL('image/png');
+      const pdf = new jsPDF({
+        orientation: 'portrait',
+        unit: 'pt',
+        format: 'a4'
+      });
+
+      const pdfWidth = pdf.internal.pageSize.getWidth();
+      const pdfHeight = pdf.internal.pageSize.getHeight();
+      const canvasWidth = canvas.width;
+      const canvasHeight = canvas.height;
+      const ratio = canvasWidth / pdfWidth;
+      const finalHeight = canvasHeight / ratio;
+
+      if (finalHeight > pdfHeight) {
+        // Not handling multi-page for this simple case
+        console.warn("PDF content is taller than one page. Some content might be cut off.");
+      }
+
+      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, finalHeight);
+      pdf.save(`invoice-${invoice.invoiceNumber}.pdf`);
+
+    } catch (error) {
+      console.error("Error generating PDF:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Failed to generate PDF. Please try again.",
+      })
+    } finally {
+      setIsDownloading(false);
+    }
   };
 
   return (
     <div className="bg-card text-card-foreground rounded-lg">
-      <div id="invoice-preview">
+      <div id="invoice-preview" ref={invoicePreviewRef}>
         <Card className="w-full max-w-4xl mx-auto my-0 shadow-lg border-2 border-primary/20 print:shadow-none print:border-none print:my-0">
           <CardHeader className="bg-primary/5 p-6 md:p-8">
             <div className="flex justify-between items-start flex-wrap gap-4">
@@ -128,7 +172,14 @@ export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
         </Card>
       </div>
       <CardFooter className="no-print p-6 border-t bg-primary/5 flex justify-end gap-2 rounded-b-lg">
-        <Button variant="outline" onClick={handlePrint}><Printer className="mr-2 h-4 w-4" /> Download PDF</Button>
+        <Button variant="outline" onClick={handleDownloadPdf} disabled={isDownloading}>
+          {isDownloading ? (
+            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          ) : (
+            <Download className="mr-2 h-4 w-4" />
+          )}
+          Download PDF
+        </Button>
         <Button onClick={handleSend} className="bg-accent text-accent-foreground hover:bg-accent/90"><Send className="mr-2 h-4 w-4" /> Send Invoice</Button>
       </CardFooter>
     </div>
