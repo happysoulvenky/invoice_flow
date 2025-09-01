@@ -21,6 +21,7 @@ export const invoiceSchema = z.object({
   dueDate: z.date({ required_error: "Due date is required" }),
   items: z.array(invoiceItemSchema).min(1, "Please add at least one item."),
   tax: z.coerce.number().min(0, "Tax must be a positive number.").optional(),
+  discount: z.coerce.number().min(0, "Discount must be a positive number.").optional(),
   notes: z.string().optional(),
 });
 

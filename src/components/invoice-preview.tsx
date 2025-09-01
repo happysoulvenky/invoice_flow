@@ -24,9 +24,12 @@ export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
   const [isDownloading, setIsDownloading] = useState(false);
 
   const subtotal = invoice.items.reduce((acc, item) => acc + item.quantity * item.price, 0);
+  const discountRate = (invoice.discount || 0) / 100;
+  const discountAmount = subtotal * discountRate;
+  const subtotalAfterDiscount = subtotal - discountAmount;
   const taxRate = (invoice.tax || 0) / 100;
-  const tax = subtotal * taxRate;
-  const total = subtotal + tax;
+  const tax = subtotalAfterDiscount * taxRate;
+  const total = subtotalAfterDiscount + tax;
 
   const handleSend = () => {
     if (onClose) {
@@ -156,6 +159,12 @@ export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
                   <span className="text-muted-foreground">Subtotal</span>
                   <span className="font-medium text-foreground">₹{subtotal.toFixed(2)}</span>
                 </div>
+                {invoice.discount > 0 && (
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Discount ({(invoice.discount || 0).toFixed(2)}%)</span>
+                    <span className="font-medium text-destructive">-₹{discountAmount.toFixed(2)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Tax ({(invoice.tax || 0).toFixed(2)}%)</span>
                   <span className="font-medium text-foreground">₹{tax.toFixed(2)}</span>

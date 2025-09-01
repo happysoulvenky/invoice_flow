@@ -45,6 +45,7 @@ export function InvoiceForm() {
       dueDate: undefined,
       items: [{ description: "", quantity: 1, price: 0 }],
       tax: 10,
+      discount: 0,
       notes: "Thank you for your business!",
     },
   });
@@ -140,9 +141,12 @@ export function InvoiceForm() {
 
   const watchedItems = form.watch("items");
   const watchedTax = form.watch("tax");
+  const watchedDiscount = form.watch("discount");
   const subtotal = watchedItems.reduce((acc, item) => acc + (item.quantity || 0) * (item.price || 0), 0);
-  const taxAmount = subtotal * ((watchedTax || 0) / 100);
-  const total = subtotal + taxAmount;
+  const discountAmount = subtotal * ((watchedDiscount || 0) / 100);
+  const subtotalAfterDiscount = subtotal - discountAmount;
+  const taxAmount = subtotalAfterDiscount * ((watchedTax || 0) / 100);
+  const total = subtotalAfterDiscount + taxAmount;
 
   return (
     <>
@@ -427,6 +431,28 @@ export function InvoiceForm() {
                   <span className="text-muted-foreground">Subtotal</span>
                   <span className="font-medium">₹{subtotal.toFixed(2)}</span>
                 </div>
+                 <FormField
+                    control={form.control}
+                    name="discount"
+                    render={({ field }) => (
+                      <FormItem className="flex justify-between items-center">
+                        <FormLabel className="text-muted-foreground">Discount (%)</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number" 
+                            className="w-24"
+                            step="0.1" 
+                            {...field}
+                            onChange={e => field.onChange(parseFloat(e.target.value) || 0)}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Discount</span>
+                    <span className="font-medium text-destructive">-₹{discountAmount.toFixed(2)}</span>
+                  </div>
                  <FormField
                     control={form.control}
                     name="tax"
