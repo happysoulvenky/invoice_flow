@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CalendarIcon, PlusCircle, Trash2 } from "lucide-react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { format } from "date-fns";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -29,13 +29,22 @@ export function InvoiceForm() {
       fromAddress: "",
       toName: "",
       toAddress: "",
-      invoiceNumber: `INV-${Math.floor(1000 + Math.random() * 9000)}`,
-      invoiceDate: new Date(),
-      dueDate: new Date(new Date().setDate(new Date().getDate() + 30)),
+      invoiceNumber: "",
+      invoiceDate: undefined,
+      dueDate: undefined,
       items: [{ description: "", quantity: 1, price: 0 }],
       notes: "Thank you for your business!",
     },
   });
+
+  useEffect(() => {
+    form.reset({
+      ...form.getValues(),
+      invoiceNumber: `INV-${Math.floor(1000 + Math.random() * 9000)}`,
+      invoiceDate: new Date(),
+      dueDate: new Date(new Date().setDate(new Date().getDate() + 30)),
+    });
+  }, [form]);
 
   const { fields, append, remove } = useFieldArray({
     control: form.control,
@@ -229,7 +238,7 @@ export function InvoiceForm() {
                             render={({ field }) => (
                               <FormItem>
                                 <FormControl>
-                                  <Input type="number" placeholder="1" {...field} />
+                                  <Input type="number" placeholder="1" {...field} onChange={e => field.onChange(parseInt(e.target.value, 10) || 0)} />
                                 </FormControl>
                                 <FormMessage className="sm:hidden" />
                               </FormItem>
@@ -243,7 +252,7 @@ export function InvoiceForm() {
                             render={({ field }) => (
                               <FormItem>
                                 <FormControl>
-                                  <Input type="number" step="0.01" placeholder="100.00" {...field} />
+                                  <Input type="number" step="0.01" placeholder="100.00" {...field} onChange={e => field.onChange(parseFloat(e.target.value) || 0)} />
                                 </FormControl>
                                  <FormMessage className="sm:hidden"/>
                               </FormItem>
