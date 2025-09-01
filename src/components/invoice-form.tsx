@@ -168,19 +168,6 @@ export function InvoiceForm() {
                   />
                   <FormField
                     control={form.control}
-                    name="fromAddress"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Your Address</FormLabel>
-                        <FormControl>
-                          <Textarea placeholder="123 Main St&#10;Anytown, USA 12345" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
                     name="fromEmail"
                     render={({ field }) => (
                       <FormItem>
@@ -205,6 +192,19 @@ export function InvoiceForm() {
                       </FormItem>
                     )}
                   />
+                  <FormField
+                    control={form.control}
+                    name="fromAddress"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Your Address</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder="123 Main St&#10;Anytown, USA 12345" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
                 <div className="space-y-4">
                   <FormField
@@ -215,19 +215,6 @@ export function InvoiceForm() {
                         <FormLabel>To (Client's Name/Company)</FormLabel>
                         <FormControl>
                           <Input placeholder="Client Corp." {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <FormField
-                    control={form.control}
-                    name="toAddress"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Client's Address</FormLabel>
-                        <FormControl>
-                          <Textarea placeholder="456 Client Ave&#10;Otherville, USA 54321" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -254,6 +241,19 @@ export function InvoiceForm() {
                         <FormLabel>Client's Contact Number</FormLabel>
                         <FormControl>
                           <Input placeholder="+1 (555) 987-6543" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="toAddress"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Client's Address</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder="456 Client Ave&#10;Otherville, USA 54321" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
