@@ -33,8 +33,12 @@ export function InvoiceForm() {
     defaultValues: {
       fromName: "",
       fromAddress: "",
+      fromEmail: "",
+      fromContact: "",
       toName: "",
       toAddress: "",
+      toEmail: "",
+      toContact: "",
       invoiceNumber: "",
       invoiceDate: undefined,
       dueDate: undefined,
@@ -175,6 +179,32 @@ export function InvoiceForm() {
                       </FormItem>
                     )}
                   />
+                  <FormField
+                    control={form.control}
+                    name="fromEmail"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Your Email</FormLabel>
+                        <FormControl>
+                          <Input placeholder="your.email@company.com" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="fromContact"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Your Contact Number</FormLabel>
+                        <FormControl>
+                          <Input placeholder="+1 (555) 123-4567" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
                 <div className="space-y-4">
                   <FormField
@@ -198,6 +228,32 @@ export function InvoiceForm() {
                         <FormLabel>Client's Address</FormLabel>
                         <FormControl>
                           <Textarea placeholder="456 Client Ave&#10;Otherville, USA 54321" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="toEmail"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Client's Email</FormLabel>
+                        <FormControl>
+                          <Input placeholder="client.email@clientcorp.com" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="toContact"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Client's Contact Number</FormLabel>
+                        <FormControl>
+                          <Input placeholder="+1 (555) 987-6543" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -434,5 +490,3 @@ export function InvoiceForm() {
     </>
   );
 }
-
-    

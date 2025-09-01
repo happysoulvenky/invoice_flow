@@ -14,7 +14,7 @@ import html2canvas from "html2canvas";
 
 interface InvoicePreviewProps {
   invoice: Invoice;
-  onClose: () => void;
+  onClose: (() => void) | null;
 }
 
 export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
@@ -28,11 +28,13 @@ export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
   const total = subtotal + tax;
 
   const handleSend = () => {
-    toast({
-      title: "Invoice Sent!",
-      description: `Invoice ${invoice.invoiceNumber} has been sent to ${invoice.toName}.`,
-    });
-    onClose();
+    if (onClose) {
+        toast({
+        title: "Invoice Sent!",
+        description: `Invoice ${invoice.invoiceNumber} has been sent to ${invoice.toName}.`,
+        });
+        onClose();
+    }
   };
   
   const handleDownloadPdf = async () => {
@@ -95,6 +97,8 @@ export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
                 <h2 className="text-xl font-semibold text-foreground">{invoice.fromName}</h2>
                 <div className="text-muted-foreground text-sm">
                   {invoice.fromAddress.split('\n').map((line, i) => <span key={i}>{line}<br/></span>)}
+                  {invoice.fromEmail && <span>{invoice.fromEmail}<br/></span>}
+                  {invoice.fromContact && <span>{invoice.fromContact}<br/></span>}
                 </div>
               </div>
             </div>
@@ -106,6 +110,8 @@ export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
                 <p className="font-bold text-lg text-foreground">{invoice.toName}</p>
                  <div className="text-muted-foreground text-sm">
                    {invoice.toAddress.split('\n').map((line, i) => <span key={i}>{line}<br/></span>)}
+                   {invoice.toEmail && <span>{invoice.toEmail}<br/></span>}
+                   {invoice.toContact && <span>{invoice.toContact}<br/></span>}
                  </div>
               </div>
               <div className="text-left md:text-right space-y-1">
@@ -187,5 +193,3 @@ export function InvoicePreview({ invoice, onClose }: InvoicePreviewProps) {
     </div>
   );
 }
-
-    
